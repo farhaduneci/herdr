@@ -1,0 +1,22 @@
+Better Prompt History
+Copyright 2026 farhaduneci
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Based on herdr++ Prompts (https://github.com/reza-Abdollahi/herdr-plus, folder herdr-plus-prompts,
+commit 9a04f5b), Copyright 2026 Reza Abdollahi, Apache License 2.0. Its NOTICE reads:
+
+    Herdr Plus — herdr-plus-prompts
+    Copyright 2026 Reza Abdollahi
+
+    Licensed under the Apache License, Version 2.0 (see LICENSE).
+    It runs on the Herdr desktop app (https://github.com/herdrdev/herdr-app, Apache-2.0) and uses its mod API; no Herdr source code is included.
+
+Changed files and what changed:
+
+- prompts.py: Codex added, OpenCode and Copilot removed; the live session is found below wrapper
+  processes and by title, and never guessed; messages sent while Claude works are listed.
+- jump.js: split out of main.js; repeated prompts are told apart by counting rows; agents that
+  use the terminal's own history are supported.
+- main.js: new interface (last prompt in full, search, keyboard, copy, reuse, relative times).
+- time.js, icons and tests are new.

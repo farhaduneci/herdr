@@ -1,0 +1,14 @@
+{
+  "place": "none",
+  "title": "Prompts",
+  "version": "1.0.0",
+  "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 640, "height": 0.7 },
+  "palette": [
+    {
+      "title": "Prompts",
+      "command": "mod.open",
+      "args": { "name": "better-prompt-history" },
+      "words": "prompt history messages sent agent session jump last"
+    }
+  ]
+}
