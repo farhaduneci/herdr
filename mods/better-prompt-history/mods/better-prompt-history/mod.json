@@ -1,7 +1,7 @@
 {
   "place": "none",
   "title": "Prompts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 640, "height": 0.7 },
   "palette": [
     {

@@ -10,6 +10,7 @@ import {
   terminalRows, terminals, theme, window,
 } from "herdr";
 import { MARKS, findInHistory, jumpByPaging } from "./jump.js";
+import { preview } from "./preview.js";
 import { ago } from "./time.js";
 
 const MOD = "better-prompt-history";
@@ -275,21 +276,21 @@ export default class Prompts extends View {
 
   // Shared by the card and the rows: selection, hover, click to jump.
   item(t, index, at, el) {
-    return el.id(`ph-${this.prompts[index].id}`).relative().w_full().flex_none().rounded(8).cursor_pointer()
+    return el.id(`ph-${this.prompts[index].id}`).w_full().flex_none().rounded(8).cursor_pointer()
       .when(at === this.at && (this.keyed || Boolean(this.overlay())), (el) => el.bg(t.selected))
       .hover((s) => s.bg(t.hover))
       .on_hover((over, cx) => { this.hovered = over ? index : this.hovered === index ? null : this.hovered; cx.notify(); })
-      .on_click((_e, cx) => { this.at = at; this.jump(index, cx); })
-      .when(this.hovered === index || this.copied === index, (el) => el.child(this.actions(t, index)));
+      .on_click((_e, cx) => { this.at = at; this.jump(index, cx); });
   }
 
   // Where you left off: the last prompt in full.
   lastCard(t, index, at) {
     const prompt = this.prompts[index];
     return this.item(t, index, at, v_flex().px(10).py(9).mb(6).gap(5).border_1().border_color(t.border))
-      .child(h_flex().gap(6).text_size(11)
+      .child(h_flex().h(16).gap(6).items_center().text_size(11)
         .child(div().font_medium().text_color(t.accent).child("Where you left off"))
-        .child(div().text_color(t.dim).child(ago(prompt.time))))
+        .child(div().flex_1().text_color(t.dim).child(ago(prompt.time)))
+        .when(this.active(index), (el) => el.child(this.actions(t, index))))
       .child(div().id("ph-last-text").w_full().max_h(LAST_MAX_HEIGHT).overflow_y_scroll().whitespace_normal()
         .line_height("19px").child(prompt.text));
   }
@@ -297,9 +298,15 @@ export default class Prompts extends View {
   row(t, index, at) {
     const prompt = this.prompts[index];
     return this.item(t, index, at, h_flex().h(32).px(10).gap(10).items_center())
-      .tooltip(prompt.text.length > 600 ? `${prompt.text.slice(0, 600)}…` : prompt.text)
+      .tooltip(preview(prompt.text))
       .child(div().flex_1().min_w(0).truncate().text_color(prompt.kind === "prompt" ? t.foreground : t.dim).child(oneLine(label(prompt))))
-      .when(this.hovered !== index && this.copied !== index, (el) => el.child(div().flex_none().text_size(11).text_color(t.dim).child(ago(prompt.time))));
+      .child(this.active(index)
+        ? this.actions(t, index)
+        : div().flex_none().text_size(11).text_color(t.dim).child(ago(prompt.time)));
+  }
+
+  active(index) {
+    return this.hovered === index || this.copied === index;
   }
 
   actions(t, index) {
@@ -310,7 +317,7 @@ export default class Prompts extends View {
         .on_click((_e, cx) => { cx.stop_propagation(); action(cx); })
         .child(icon(name));
     const copied = this.copied === index;
-    return h_flex().absolute().top(4).right(6).gap(2).rounded(6).bg(t.popover)
+    return h_flex().flex_none().mr(-4).gap(2)
       .child(button("ph-copy", copied ? "check" : "copy", "Copy", copied ? t.done : t.muted, (cx) => this.copy(index, cx)))
       .child(button("ph-reuse", "reuse", "Put in the input box", t.muted, (cx) => this.reuse(index, cx)));
   }
