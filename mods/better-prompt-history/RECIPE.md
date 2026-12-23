@@ -8,7 +8,7 @@ A list of the prompts you sent to the focused Claude Code or Codex agent, for wh
 
 The panel fills its block: `background` fill, 1 px `border`, 10 px corners, 13 px text. The popup is 640 px wide, 40 px from the top, as tall as its content up to 70% of the window, with a `popover` fill. From top to bottom:
 
-- **Header**, 40 px: "Prompts" in semibold, the agent's title in 11.5 px `dim`, and the number of prompts on the right. While a jump runs the number becomes "Scrolling…" in `accent`.
+- **Header**, 40 px: "Prompts" in semibold, and the number of prompts on the right. While a jump runs the number becomes "Scrolling…" in `accent`.
 - **Search box**, 32 px, 8 px corners, `surface` fill, 1 px `border`, a 13 px search icon and the placeholder "Search your prompts…".
 - **Last prompt**, a card with 8 px corners and a 1 px `border`: "Where you left off" in 11 px `accent`, its time in `dim`, then the whole prompt with 19 px lines. It scrolls inside itself past 220 px. The last prompt written in words is used, not a later slash command or shell line. The card is hidden during a search.
 - **Rows**, 32 px each, 2 px apart: the prompt on one line, cut with an ellipsis, and its time in 11 px `dim`. Slash commands and shell lines (`! npm test`) are `dim`. The tooltip shows the prompt wrapped at 64 characters, up to 10 lines, without blank lines.

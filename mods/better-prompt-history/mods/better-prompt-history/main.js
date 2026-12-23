@@ -260,8 +260,7 @@ export default class Prompts extends View {
 
   header(t) {
     return h_flex().h(40).flex_none().px(14).gap(8).items_center()
-      .child(div().font_semibold().child("Prompts"))
-      .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim).child(this.agent?.title ?? ""))
+      .child(div().flex_1().font_semibold().child("Prompts"))
       .child(div().text_size(11.5)
         .text_color(this.jumping ? t.accent : t.dim)
         .child(this.jumping ? "Scrolling…" : this.prompts.length ? String(this.prompts.length) : ""));
