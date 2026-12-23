@@ -11,8 +11,9 @@ The panel fills its block: `background` fill, 1 px `border`, 10 px corners, 13 p
 - **Header**, 40 px: "Prompts" in semibold, and the number of prompts on the right. While a jump runs the number becomes "Scrolling…" in `accent`.
 - **Search box**, 32 px, 8 px corners, `surface` fill, 1 px `border`, a 13 px search icon and the placeholder "Search your prompts…".
 - **Last prompt**, a card with 8 px corners and a 1 px `border`: "Where you left off" in 11 px `accent`, its time in `dim`, then the whole prompt with 19 px lines. It scrolls inside itself past 220 px. The last prompt written in words is used, not a later slash command or shell line. The card is hidden during a search.
-- **Rows**, 32 px each, 2 px apart: the prompt on one line, cut with an ellipsis, and its time in 11 px `dim`. Slash commands and shell lines (`! npm test`) are `dim`. The tooltip shows the prompt wrapped at 64 characters, up to 10 lines, without blank lines.
+- **Rows**, 32 px each, 2 px apart: the prompt on one line, cut with an ellipsis, and its time in 11 px `dim`. Slash commands and shell lines (`! npm test`) are `dim`.
 - **Hovered row or card**: `hover` fill, and two 14 px icon buttons at the top right in place of the time: copy, and put in the input box.
+- **Preview** of a long prompt (over 40 characters, or several lines): a 440 px card under the row, lined up with its right edge, with a `popover` fill, 1 px `border`, 10 px corners and a shadow. It shows the whole prompt with 19 px lines, up to 320 px high, then it scrolls with a scrollbar that is always visible.
 - **Selected row**: `selected` fill. The popup always marks it; the panel only after an arrow key was used.
 
 Times read "just now", "42m ago", "2h ago" (same day), "yesterday 18:04", "20 Dec 09:05", with the year added when it isn't this one.
@@ -25,6 +26,7 @@ One `dim` line replaces the list when there is nothing to show: "Focus an agent 
 - **Agent status:** working, blocked, done and idle agents look the same here. A new prompt shows up within 4 seconds.
 - **Click or Enter:** focuses the terminal and scrolls to that prompt. The popup closes once it is found. If the prompt is no longer in the terminal, a warning notification says so and the popup stays.
 - **Moving to another agent** while the panel is scrolling stops the scrolling.
+- **Preview:** rest the pointer on a long prompt for 0.4 seconds. Move onto the card to scroll and read; crossing other rows on the way doesn't change it. It closes 0.3 seconds after the pointer leaves both, on a click on a row, and when the focus moves to another agent.
 - **Copy** turns into a check mark in `done` for 1.2 seconds. **Put in the input box** copies the prompt, focuses the terminal and pastes. It never sends.
 - **Keys:** the popup starts in the search box. Up and Down move, Enter jumps, Esc clears the search and then closes the popup. In the panel, click the search box first.
 - **What is listed:** what a person typed. That includes messages sent while the agent was working, slash commands with their arguments, and shell lines. Tool results, sub-agents, notifications and messages from other agents are left out.
@@ -43,7 +45,8 @@ One `dim` line replaces the list when there is nothing to show: "Focus an agent 
   - **Full-screen agents** (`panes()[].scroll` is null): send `ctrl+end`, then `pageup`, reading the screen with `hc read --lines 0` 100 ms after each key. Prompt rows start with `❯ ` in Claude Code and `› ` in Codex. Shell lines start with `! ` and `• You ran `.
   - **Repeated prompts:** count how many later prompts look the same, and skip that many matches. To avoid counting a row twice, compare each screen with the one before to learn how far it moved.
   - **Agents that use the terminal's history:** search it with `terminalRows`, 128 rows at a time from the end, then use `terminal.scroll`.
-- `preview.js`: wraps the tooltip's text. `time.js`: the times. Icons: five 16 px stroke SVGs in `icons/`.
+- `hover.js`: when the preview opens, stays and closes, without Herdr imports so that tests can run it. The card is a `Popup` anchored `top_right` to its row, with a `Scrollbar` in `always` mode.
+- `time.js`: the times. Icons: five 16 px stroke SVGs in `icons/`.
 - It reads files outside its folder (the logs above), runs `hc`, `python3` and `ps`, writes no files, and makes no network requests.
 
 ## Watch out
@@ -58,7 +61,9 @@ One `dim` line replaces the list when there is nothing to show: "Focus an agent 
 - Claude Code scrolls half a page per `pageup`, Codex almost a full one. With a blank overlap the distance can't be measured, so allow a few rows of error.
 - The input box starts with the same mark as a prompt, and may hold a draft that looks like one.
 - Close the popup last. Closing it cancels the calls it still has running.
-- Herdr's tooltip never wraps. Break long prompts into lines yourself, or one covers the whole window.
+- Herdr's tooltip never wraps, so a long prompt covers the whole window. Use a card.
+- Rows behind the preview can still report the pointer, and entering a row can be reported before leaving the last one. While the pointer is on the preview, ignore the rows.
+- `cx` is only good for the call it came with. A timer that opens the preview must use its own.
 - Give the hover icons their own space in the row. Placed over the text, they are hard to read.
 - A hidden panel keeps its timers. Check `layout()` and skip the read while the block isn't showing.
 - `terminal.paste` pastes the clipboard, so reusing a prompt replaces what was copied before.
@@ -72,4 +77,5 @@ One `dim` line replaces the list when there is nothing to show: "Focus an agent 
 - In a session with "Continue" sent several times and long answers between, clicking each one lands on its own place, in Claude Code and in Codex, in a short pane and in a tall one.
 - A message sent while Claude Code is working shows up in the list.
 - `cmd-shift-h` opens the popup with the cursor in the search box. Typing filters, Down and Enter jump and close it, and Esc closes it.
+- Resting on a long prompt opens its preview. The pointer can move onto it and scroll to the end of the prompt.
 - Putting a prompt in the input box doesn't send it.

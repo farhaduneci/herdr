@@ -9,6 +9,7 @@ Come back to an agent after a few hours and see what you last asked it. A Herdr 
 - 📌 **Where you left off:** your last prompt in full, with the rest below it, newest first.
 - 🎯 **Exact jumps:** sent "Continue" five times? Each one takes you to its own place.
 - ⏳ **Nothing missing:** messages sent while Claude was still working are listed too.
+- 👀 **Hover preview:** rest on a long prompt to read all of it, with a scrollbar.
 - 🔎 **Search and keyboard:** type to filter, arrows to move, Enter to jump, Esc to close.
 - ♻️ **Reuse:** copy a prompt, or put it back in the input box to edit and send again.
 

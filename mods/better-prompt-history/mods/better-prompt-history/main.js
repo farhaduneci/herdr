@@ -4,19 +4,20 @@
 // Following the focused agent and reading its session through a Python helper is based on
 // herdr++ Prompts by Reza Abdollahi (Apache-2.0); see NOTICE.
 import { View, div, svg } from "gpui-kit";
-import { Input, InputState, ScrollHandle, h_flex, v_flex } from "gpui-base";
+import { Input, InputState, Popup, ScrollHandle, Scrollbar, h_flex, v_flex } from "gpui-base";
 import {
   agents, appHome, checking, closeOverlay, exec, focused, hc, layout, notify, panes, props, run,
   terminalRows, terminals, theme, window,
 } from "herdr";
 import { MARKS, findInHistory, jumpByPaging } from "./jump.js";
-import { preview } from "./preview.js";
+import { HoverPreview } from "./hover.js";
 import { ago } from "./time.js";
 
 const MOD = "better-prompt-history";
 const REFRESH_MS = 4000;
 const KEY_MS = 100; // an agent needs a moment to redraw after a key
 const LAST_MAX_HEIGHT = 220;
+const PREVIEW = { width: 440, maxHeight: 320, from: 40 }; // shorter prompts are readable in their row
 const icon = (name, size = 14) => svg(`mods/${MOD}/icons/${name}.svg`).size(size).flex_none();
 
 const PROVIDERS = { "claude-code": "claude", claude: "claude", codex: "codex" };
@@ -44,6 +45,7 @@ export default class Prompts extends View {
     this.at = 0;            // the row Enter jumps to
     this.keyed = false;     // in a panel that row is marked only once the arrows are used
     this.hovered = null;
+    this.preview = new HoverPreview((ms, run, cx) => cx.timer.after(ms, run), (cx) => cx?.notify());
     this.copied = null;
     this.jumping = false;
     this.reading = false;
@@ -81,6 +83,8 @@ export default class Prompts extends View {
       this.signature = this.error = null;
       this.loaded = false;
       this.at = 0;
+      this.hovered = null;
+      this.preview.close();
     }
     this.agent = next;
     return next;
@@ -278,8 +282,8 @@ export default class Prompts extends View {
     return el.id(`ph-${this.prompts[index].id}`).w_full().flex_none().rounded(8).cursor_pointer()
       .when(at === this.at && (this.keyed || Boolean(this.overlay())), (el) => el.bg(t.selected))
       .hover((s) => s.bg(t.hover))
-      .on_hover((over, cx) => { this.hovered = over ? index : this.hovered === index ? null : this.hovered; cx.notify(); })
-      .on_click((_e, cx) => { this.at = at; this.jump(index, cx); });
+      .on_hover((over, cx) => { this.hovered = over ? index : this.hovered === index ? null : this.hovered; this.preview.overRow(index, over, cx); cx.notify(); })
+      .on_click((_e, cx) => { this.at = at; this.preview.close(cx); this.jump(index, cx); });
   }
 
   // Where you left off: the last prompt in full.
@@ -296,12 +300,27 @@ export default class Prompts extends View {
 
   row(t, index, at) {
     const prompt = this.prompts[index];
-    return this.item(t, index, at, h_flex().h(32).px(10).gap(10).items_center())
-      .tooltip(preview(prompt.text))
+    const row = this.item(t, index, at, h_flex().h(32).px(10).gap(10).items_center())
       .child(div().flex_1().min_w(0).truncate().text_color(prompt.kind === "prompt" ? t.foreground : t.dim).child(oneLine(label(prompt))))
       .child(this.active(index)
         ? this.actions(t, index)
         : div().flex_none().text_size(11).text_color(t.dim).child(ago(prompt.time)));
+    const long = prompt.text.length > PREVIEW.from || prompt.text.includes("\n");
+    return Popup.new(`ph-preview-${prompt.id}`, row).anchor("top_right").w_full().flex_none()
+      .when(long && this.preview.open === index, (el) => el.content(this.previewCard(t, prompt)));
+  }
+
+  // The whole prompt, to read without scrolling the terminal.
+  previewCard(t, prompt) {
+    const text = `ph-preview-text-${prompt.id}`;
+    return v_flex().id("ph-preview-card").relative().w(PREVIEW.width).rounded(10).border_1().border_color(t.border).bg(t.popover).shadow_lg()
+      .on_hover((over, cx) => this.preview.overPreview(over, cx))
+      // Without this, a click or the wheel would also reach the rows behind.
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_scroll_wheel((_e, cx) => cx.stop_propagation())
+      .child(div().id(text).w_full().max_h(PREVIEW.maxHeight).pl(12).pr(16).py(10).overflow_y_scroll()
+        .whitespace_normal().text_size(13).line_height("19px").text_color(t.foreground).child(label(prompt)))
+      .child(Scrollbar.vertical(text).absolute().inset_0().mode("always"));
   }
 
   active(index) {

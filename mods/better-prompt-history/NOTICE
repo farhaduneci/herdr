@@ -19,4 +19,4 @@ Changed files and what changed:
 - jump.js: split out of main.js; repeated prompts are told apart by counting rows; agents that
   use the terminal's own history are supported.
 - main.js: new interface (last prompt in full, search, keyboard, copy, reuse, relative times).
-- time.js, icons and tests are new.
+- hover.js, time.js, icons and tests are new.
